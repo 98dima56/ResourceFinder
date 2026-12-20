@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " E ",
+    "RGM",
+    " S "
+  ],
+  "key": {
+    "E": { "item": "minecraft:ender_eye" },
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:emerald" },
+    "M": { "item": "minecraft:stick" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "id": "resourcefinder:resource_finder",
+    "count": 1
+  }
+}
