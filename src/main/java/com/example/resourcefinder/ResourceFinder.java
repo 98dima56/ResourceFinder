@@ -247,18 +247,20 @@ public class ResourceFinder {
                         .createCompositeState(false)
         );
 
-        @SubscribeEvent
+               @SubscribeEvent
         public static void onRenderLevel(RenderLevelStageEvent event) {
             if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
             if (FOUND_POSITIONS.isEmpty() || XrayState.targetBlock == null) return;
 
             Minecraft mc = Minecraft.getInstance();
-            Vec3 camPos = mc.gameRenderer.getMainCamera().getPosition();
+            Vec3 camPos = event.getCamera().getPosition();
             PoseStack poseStack = event.getPoseStack();
             MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
             VertexConsumer consumer = bufferSource.getBuffer(XRAY_LINES);
 
             poseStack.pushPose();
+            org.joml.Quaternionf camRot = new org.joml.Quaternionf(event.getCamera().rotation()).conjugate();
+            poseStack.mulPose(camRot);
             poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
 
             for (BlockPos pos : FOUND_POSITIONS) {
