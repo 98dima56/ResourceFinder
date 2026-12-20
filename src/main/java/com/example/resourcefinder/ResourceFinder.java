@@ -228,18 +228,36 @@ public class ResourceFinder {
                 }
             }
         }
+        private static final RenderType XRAY_LINES = RenderType.create(
+                "xray_lines",
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL,
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.LINES,
+                1536,
+                false,
+                false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(net.minecraft.client.renderer.RenderStateShard.RENDERTYPE_LINES_SHADER)
+                        .setLineState(new net.minecraft.client.renderer.RenderStateShard.LineStateShard(java.util.OptionalDouble.of(3.0)))
+                        .setLayeringState(net.minecraft.client.renderer.RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                        .setTransparencyState(net.minecraft.client.renderer.RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setOutputState(net.minecraft.client.renderer.RenderStateShard.ITEM_ENTITY_TARGET)
+                        .setWriteMaskState(net.minecraft.client.renderer.RenderStateShard.COLOR_DEPTH_WRITE)
+                        .setCullState(net.minecraft.client.renderer.RenderStateShard.NO_CULL)
+                        .setDepthTestState(net.minecraft.client.renderer.RenderStateShard.NO_DEPTH_TEST)
+                        .createCompositeState(false)
+        );
+
         @SubscribeEvent
         public static void onRenderLevel(RenderLevelStageEvent event) {
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
             if (FOUND_POSITIONS.isEmpty() || XrayState.targetBlock == null) return;
 
             Minecraft mc = Minecraft.getInstance();
             Vec3 camPos = mc.gameRenderer.getMainCamera().getPosition();
             PoseStack poseStack = event.getPoseStack();
             MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-            VertexConsumer consumer = bufferSource.getBuffer(RenderType.lines());
+            VertexConsumer consumer = bufferSource.getBuffer(XRAY_LINES);
 
-            RenderSystem.disableDepthTest();
             poseStack.pushPose();
             poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
 
@@ -253,8 +271,7 @@ public class ResourceFinder {
             }
 
             poseStack.popPose();
-            bufferSource.endBatch(RenderType.lines());
-            RenderSystem.enableDepthTest();
+            bufferSource.endBatch(XRAY_LINES);
         }
     }
 }
